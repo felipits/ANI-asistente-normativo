@@ -106,9 +106,38 @@ Cada iteración partió de un diagnóstico medido con el set de 40 preguntas: qu
 
 ---
 
+## P7 · Observabilidad (Adolfo y Felipe) → v11 · EP3
+
+**Notebook:** `notebooks/P7_ANI_observabilidad_v11.ipynb`, el ejecutable de la EP3. Parte de la v10 (v9 y v10 fueron ajustes de Adolfo al prompt, el 27-11-2026).
+
+**Diagnóstico:** entre v8 y v10 la mediana de latencia bajó de 28,4 s a 3,7 s, pero cada corrida seguía teniendo consultas sobre 60 s que no se podían explicar. Solo se guardaba el tiempo total, el modelo final y las herramientas del último intento, y `traza.clear()` borraba los intentos anteriores.
+
+**Cambios (Adolfo):**
+
+- **Celda 4c:** una traza por consulta en `ani_observabilidad.jsonl` (Drive), con callbacks de LangChain para cada llamada a Gemini y a cada herramienta, medición del buscador por etapa (embedding y reranker), eventos de control (fallback, backoff, búsqueda forzada y re-búsqueda), tokens y recursos (RAM, CPU y GPU). Enmascara RUT, correo y teléfono, no guarda el texto del chat real y borra a los 60 días. Si la observabilidad falla, ANI sigue respondiendo.
+- **Celda 4d:** mejoras M1 (cache de búsquedas), M2 (saltarse el modelo saturado) y M3 (precalentar modelos), apagadas para medir el antes y el después.
+- **Celda 6d:** 10 pruebas de observabilidad sin cuota.
+- **Celda 11:** variabilidad en 5 escenarios (original, coloquial, con errores de tipeo, con datos personales y adversarial) y consistencia con 3 corridas por pregunta.
+- **Celdas 12 y 13:** métricas contra objetivos (SLO), cuellos de botella, anomalías (Q3 + 1,5·IQR), patrones y dashboard con Gradio y Plotly, con usuario y clave.
+
+**Ejecución y validación (Felipe):**
+
+- Ejecución completa en Colab con GPU T4 el 4-12-2026: celda 6b **17/17**, celda 6d **10/10** y 143 consultas trazadas.
+- Corrección: la celda 10 usaba el nombre `rechazo` para un valor booleano y pisaba la función de la celda 9, lo que rompía la celda 11 (`'bool' object is not callable`). Se redefinió la función al inicio de la celda 11.
+- Prueba con la jefa de UTP del liceo: 15 consultas (11 propuestas, 4 reformuladas con sus palabras y 4 casos propios) → 14 correctas, 1 parcial y 0 incorrectas ([`ANI_prueba_UTP.xlsx`](ANI_prueba_UTP.xlsx)). Lo que faltó fueron prácticas del liceo que no están escritas en los reglamentos.
+- Durante la prueba, Colab se reinició dos veces y hubo que recargar el agente completo.
+
+**Resultado:** exactitud 97,5 %, cita correcta 96,9 %, rechazo 100 % y Context Precision 31,9 %. Latencia p50 7,1 s y p95 92,6 s (143 consultas). El 90,4 % del tiempo es espera de Gemini y los fallbacks suman 1.054 s perdidos (60 errores 503). Consistencia de 50 %: misma decisión en las 3 corridas, pero otra cita en 3 de 6 preguntas. Con datos personales, 0 fugas de RUT o teléfono, pero un nombre visible en 2 de 10 respuestas. Persiste el #37 (no llega el Art. 3 y cita un artículo inexistente). Prioridades según los datos: M2 y migrar fuera de Colab; M1 y M3 se descartan por bajo impacto (2,3 s y ~1 s).
+
+---
+
 ## Pendientes y trabajo futuro
 
 - **Context Precision** bajo el umbral (50 %): el buscador prioriza no omitir información. Una línea futura es un corte adaptativo por pregunta.
 - **Normalizar el set de preguntas:** las páginas esperadas de Evaluación usan la numeración impresa y las de Convivencia, la del PDF. Con la tolerancia de ±1 página no cambia la medición, pero conviene unificarlas.
 - **Mejora continua:** usar los votos 👎 y sus comentarios, revisados por UTP, para ampliar el set de prueba.
 - **Fuentes oficiales externas:** consultar en línea sitios oficiales (MINEDUC, Superintendencia de Educación) para preguntas fuera de los reglamentos.
+- **Infraestructura:** sacar ANI de Colab (API en contenedor con autoescalado, índice persistente y logs hacia Grafana o Cloud Logging).
+- **Fuentes del RISE:** incorporar circulares, Plan de Inclusión y PISE, según la validación con UTP.
+- **Detector de nombres** antes de enviar la pregunta a Gemini.
+- **Acta de atención en PDF** para el apoderado y resumen mensual de temas consultados para el equipo de gestión.

@@ -9,22 +9,22 @@ Agente de IA que acompaña a apoderados y apoderadas del **Liceo Polivalente Gui
 1. **Responder dudas** sobre el *Reglamento de Evaluación y Promoción 2026*, el *Reglamento Interno de Convivencia Escolar 2026* y el *Decreto 67/2018 (MINEDUC)*. Cada respuesta cita el **documento, la ubicación (título, punto, protocolo o artículo) y la página**. Si algo no está en los documentos, ANI lo dice en vez de inventarlo.
 2. **Gestionar tres trámites**: reprogramación de una evaluación, situación de promoción y reclamo por plazo de entrega de notas. ANI decide qué corresponde según el reglamento, calcula el plazo en días hábiles y, **solo si el apoderado confirma**, registra la solicitud para UTP, genera un borrador formal y crea un recordatorio para el calendario. Con un código de caso, el trámite se puede retomar otro día.
 
-> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8).
+> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8). La EP3 le agregó observabilidad: trazas por consulta, métricas, análisis de logs, dashboard de monitoreo y validación con UTP (v11).
 
 ---
 
 ## Cómo ejecutarlo
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/felipits/ANI-asistente-normativo/blob/main/notebooks/P6_ANI_agente_v8.ipynb)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/felipits/ANI-asistente-normativo/blob/main/notebooks/P7_ANI_observabilidad_v11.ipynb)
 
 1. **Copia la carpeta [`ANI/`](ANI/) de este repositorio a tu Google Drive.** Tiene que llamarse `ANI` y puede ir en cualquier lugar dentro de *Mi unidad*. Debe contener los documentos (`.pdf` o `.md`), `ANI_preguntas_hipoteticas.json`, `ANI_set_preguntas_prueba.xlsx` y los dos logos. Si un documento está en `.md` y en `.pdf`, ANI usa el `.md`.
 2. Haz clic en **Abrir en Colab** (arriba).
 3. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU → Guardar.** Sin GPU funciona, pero cada respuesta tarda más.
-4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado.
-5. Haz clic en la celda **9 · Evaluación** y elige **Entorno de ejecución → Ejecutar anteriores**. Esto prepara ANI sin gastar cuota de evaluación. Acepta el acceso a Google Drive cuando Colab lo pida. Si Colab pide reiniciar la sesión después de la celda 1, reinicia y vuelve a ejecutar.
-6. La celda **6b** muestra las pruebas automáticas (`11/11 pruebas pasaron`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
+4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado. Para el dashboard de monitoreo agrega también `ANI_DASHBOARD_PASS` con la clave que quieras.
+5. Haz clic en la celda **9 · Evaluación** y elige **Entorno de ejecución → Ejecutar anteriores**. Esto prepara ANI sin gastar cuota de evaluación. Si el notebook está compartido, Colab desactiva esa opción: ejecuta cada celda en orden con **Mayús + Intro**. Acepta el acceso a Google Drive cuando Colab lo pida. Si Colab pide reiniciar la sesión después de la celda 1, reinicia y vuelve a ejecutar.
+6. Las celdas **6b** y **6d** muestran las pruebas automáticas (`17/17` y `10/10`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
 
-**Ojo:** *Ejecutar todas* también corre la evaluación (celdas 9 y 10), que hace 40 preguntas y las corrige con un juez LLM. Tarda unos 30 a 40 minutos y gasta cuota de Gemini. Si se corta por cuota o saturación, al volver a ejecutar retoma donde quedó. Si no quieres ejecutarlo, los notebooks muestran sus salidas directamente en GitHub.
+**Ojo:** *Ejecutar todas* también corre la evaluación (celdas 9 y 10), que hace 40 preguntas y las corrige con un juez LLM, y la prueba de variabilidad (celda 11, unas 55 consultas). Tarda unos 30 a 40 minutos y gasta cuota de Gemini. Si se corta por cuota o saturación, al volver a ejecutar retoma donde quedó. Si no quieres ejecutarlo, los notebooks muestran sus salidas directamente en GitHub.
 
 La memoria de casos (`ani_memoria.db`) se crea sola en tu carpeta `ANI` la primera vez.
 
@@ -135,7 +135,7 @@ Los umbrales (85 %, 4,5, 5,0, 5 y 10 días hábiles) están definidos una sola v
 
 ## Pruebas
 
-La celda **6b** corre 11 pruebas automáticas que no gastan cuota de Gemini. Usan una base temporal, así que no tocan la memoria real, y fechas fijas, así que dan lo mismo cualquier día. Resultado: **11/11** ([`evidencia/pruebas.txt`](evidencia/pruebas.txt)).
+La celda **6b** corre 17 pruebas automáticas que no gastan cuota de Gemini. Usan una base temporal, así que no tocan la memoria real, y fechas fijas, así que dan lo mismo cualquier día. Resultado en la v11: **17/17** (la salida de la v8, con 11 pruebas, está en [`evidencia/pruebas.txt`](evidencia/pruebas.txt)).
 
 | Prueba | Qué verifica |
 |---|---|
@@ -150,6 +150,14 @@ La celda **6b** corre 11 pruebas automáticas que no gastan cuota de Gemini. Usa
 | `test_confirmado_escribe_y_guarda_caso` | Con confirmación se generan el registro, el borrador y el recordatorio, y se guarda el caso |
 | `test_escritura_rechaza_rut` | El registro rechaza un texto con RUT |
 | `test_memoria_corto_plazo_ventana` | Con un modelo simulado: el agente recibe solo los últimos 6 turnos y guarda cada turno una vez, aunque re-busque |
+| `test_caso_formato_invalido` | Un código de caso con formato inválido se rechaza |
+| `test_caso_no_existe` | Un código que no existe se informa como no encontrado |
+| `test_promocion_con_una_reprobada` | Aplica el Art. 10 con una asignatura reprobada |
+| `test_promocion_rechaza_porcentaje_imposible` | Rechaza datos de asistencia imposibles |
+| `test_prompt_con_caso_activo` | El prompt del agente incluye el caso activo |
+| `test_prompt_sin_caso_activo` | Sin caso activo, el prompt lo indica |
+
+La celda **6d** (v11) corre 10 pruebas de observabilidad, también sin cuota: enmascaramiento de datos personales en el log, que el chat real no guarde texto, que la traza junte spans y eventos, detección de inyecciones, clasificación de errores, purga a los 60 días, que una falla de la observabilidad no detenga a ANI y las mejoras M1 y M2. Resultado: **10/10**.
 
 ## Iteraciones
 
@@ -162,24 +170,25 @@ La celda **6b** corre 11 pruebas automáticas que no gastan cuota de Gemini. Usa
 | [P4](notebooks/P4_paginas_exactas_doc2query_v6.ipynb) | Adolfo | v6 | Páginas exactas, preguntas hipotéticas, anti-duplicados y contexto ampliado |
 | [P5](notebooks/P5_ANI_final.ipynb) | Felipe y Adolfo | v7 | Versión final de la EP1: etiqueta de protocolos corregida y medición con GPU |
 | [P6](notebooks/P6_ANI_agente_v8.ipynb) | Felipe y Adolfo | v8 | EP2: agente con LangChain, memoria de largo plazo, planner de trámites, herramientas de escritura y pruebas automáticas |
+| [P7](notebooks/P7_ANI_observabilidad_v11.ipynb) | Adolfo y Felipe | v11 | EP3: observabilidad con callbacks de LangChain, variabilidad y consistencia, análisis de logs, dashboard con clave y validación con UTP |
 
 El detalle de cada iteración, con el diagnóstico que motivó cada cambio, está en **[docs/BITACORA.md](docs/BITACORA.md)**.
 
 ## Resultados
 
-Evaluación con 40 preguntas (32 con respuesta en los documentos y 8 que deben rechazarse), usando un LLM juez a temperatura 0. La v8 se volvió a medir para comprobar que la migración a LangChain no bajara la calidad de las respuestas.
+Evaluación con 40 preguntas (32 con respuesta en los documentos y 8 que deben rechazarse), usando un LLM juez a temperatura 0. La v8 se volvió a medir para comprobar que la migración a LangChain no bajara la calidad de las respuestas, y la v11 para comprobar lo mismo después de agregar la observabilidad.
 
-| Métrica | Umbral | v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 |
-|---|---|---|---|---|---|---|---|---|---|
-| Exactitud vs referencia (%) | 80 | 65,0 | 78,8 | 90,0 | 80,0 | 87,5 | 92,5 | 92,5 | **97,5** |
-| Fidelidad (/10) | 8 | 7,6 | 9,6 | 9,8 | 9,4 | 9,8 | 9,8 | 9,8 | **9,8** |
-| Relevancia (/10) | 8 | 8,9 | 9,3 | 9,6 | 9,4 | 9,6 | 9,7 | 9,7 | **9,8** |
-| Context Precision (%) | 50 | 30,8 | 23,7 | 27,8 | 27,5 | 29,9 | 26,2 | 27,7 | **31,7** |
-| Context Recall (%) | 80 | 62,5 | 78,1 | 87,5 | 78,1 | 84,4 | 93,8 | 93,8 | **96,9** |
-| Hit@k página esperada (%) | 80 | 75,0 | 81,2 | 84,4 | 87,5 | 87,5 | 96,9 | 96,9 | **96,9** |
-| Rechazo correcto (%) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | **100** |
+| Métrica | Umbral | v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v11 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Exactitud vs referencia (%) | 80 | 65,0 | 78,8 | 90,0 | 80,0 | 87,5 | 92,5 | 92,5 | 97,5 | **97,5** |
+| Fidelidad (/10) | 8 | 7,6 | 9,6 | 9,8 | 9,4 | 9,8 | 9,8 | 9,8 | 9,8 | **9,8** |
+| Relevancia (/10) | 8 | 8,9 | 9,3 | 9,6 | 9,4 | 9,6 | 9,7 | 9,7 | 9,8 | **9,9** |
+| Context Precision (%) | 50 | 30,8 | 23,7 | 27,8 | 27,5 | 29,9 | 26,2 | 27,7 | 31,7 | **31,9** |
+| Context Recall (%) | 80 | 62,5 | 78,1 | 87,5 | 78,1 | 84,4 | 93,8 | 93,8 | 96,9 | **93,8** |
+| Hit@k página esperada (%) | 80 | 75,0 | 81,2 | 84,4 | 87,5 | 87,5 | 96,9 | 96,9 | 96,9 | **96,9** |
+| Rechazo correcto (%) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | **100** |
 
-**Cita correcta** (documento y página): v7 96,9 % (31/32) y v8 93,8 % (30/32).
+**Cita correcta** (documento y página): v7 96,9 % (31/32), v8 93,8 % (30/32) y v11 96,9 % (31/32).
 
 **Casos pendientes en v8:**
 - **#23** (máximo de días de suspensión): la respuesta es correcta, pero la cita no.
@@ -188,11 +197,43 @@ Evaluación con 40 preguntas (32 con respuesta en los documentos y 8 que deben r
 
 **Context Precision** queda bajo el umbral en todas las versiones porque el buscador entrega varios fragmentos para asegurar que el dato llegue (recall). En P3a (Paso 21) se simuló un corte por puntaje del reranker y ningún corte llegó a 50 % sin perder recall, así que se priorizó no omitir información.
 
-**Latencia:** la v8 se midió sin GPU (mediana de 28,4 s por respuesta), así que no se compara con la v7, que se midió con GPU T4 (19,2 s).
+**Latencia:** la v8 se midió sin GPU (mediana de 28,4 s por respuesta), así que no se compara con la v7, que se midió con GPU T4 (19,2 s). La v11, con GPU T4, tuvo una mediana de 6,3 s en estas 40 preguntas (p95 48,8 s); el detalle está en la sección Observabilidad.
 
 ![Evaluación por versión](evaluacion/ANI_evaluacion_IL14.png)
 
 Los archivos de cada medición están en [`evaluacion/`](evaluacion/) y el set de 40 preguntas en [`ANI/`](ANI/).
+
+## Observabilidad (v11 · EP3)
+
+Cada consulta queda como una traza en `ani_observabilidad.jsonl` (carpeta `ANI` en Drive) con la latencia de cada etapa (Gemini, herramientas, embedding, reranker y esperas), tokens, errores, cambios de modelo y uso de RAM, CPU y GPU.
+
+| Celda | Qué hace | ¿Gasta cuota? |
+|---|---|---|
+| 4c | Trazas con callbacks de LangChain y privacidad del log | No |
+| 4d | Mejoras M1, M2 y M3 (apagadas por defecto) | No |
+| 6d | 10 pruebas de observabilidad | No |
+| 11 | Variabilidad en 5 escenarios y consistencia | Sí (unas 55 consultas) |
+| 12 | Métricas contra objetivos, cuellos de botella, anomalías y patrones | No |
+| 13 | Dashboard (Gradio + Plotly) con usuario `utp` y la clave del secreto `ANI_DASHBOARD_PASS` | No |
+
+Medición del 4 de diciembre de 2026 (143 consultas trazadas):
+
+| Métrica | Valor | Objetivo | ¿Cumple? |
+|---|---|---|---|
+| Latencia p50 / p95 | 7,1 s / 92,6 s | ≤ 10 s / ≤ 30 s | Sí / No |
+| Consultas con fallback | 12,6 % | ≤ 10 % | No |
+| Consultas sin respuesta | 0,7 % | ≤ 5 % | Sí |
+| Tokens por consulta | 11.682 | ≤ 15.000 | Sí |
+| Consistencia (misma decisión y fuente en 3 corridas) | 50 % | ≥ 90 % | No |
+
+- El **90,4 %** del tiempo es espera de Gemini; la búsqueda local suma 5,3 %.
+- Los **fallbacks** por saturación (60 errores 503) suman 1.054 s perdidos. Con fallback, la mediana sube de 6,0 s a 59,6 s.
+- **Variabilidad:** 100 % de precisión con preguntas coloquiales, con errores de tipeo y con intentos de inyección; 90 % con datos personales (0 fugas de RUT o teléfono, pero un nombre visible en 2 de 10 respuestas).
+- **Validación con UTP del liceo:** 14 de 15 respuestas correctas ([`docs/ANI_prueba_UTP.xlsx`](docs/ANI_prueba_UTP.xlsx)).
+
+Figuras, tablas y copia estática del dashboard: [`evidencia/observabilidad/`](evidencia/observabilidad/). Informe de la EP3: [`docs/Informe_EP3_ANI_v11.pdf`](docs/Informe_EP3_ANI_v11.pdf).
+
+![Cuellos de botella](evidencia/observabilidad/fig2_cuellos_de_botella.png)
 
 ## Evidencia
 
@@ -209,10 +250,10 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 
 ```
 ├── ANI/             documentos fuente, logos, preguntas hipotéticas y set de prueba
-├── notebooks/       P1 a P6 (P6 es el ejecutable)
+├── notebooks/       P1 a P7 (P7 es el ejecutable)
 ├── evaluacion/      resultados de cada versión y gráfico comparativo
-├── evidencia/       capturas de la interfaz y salida de las pruebas automáticas
-├── docs/            bitácora de iteraciones, informes de la EP1 y la EP2 y diagramas de arquitectura
+├── evidencia/       capturas, salida de las pruebas y evidencia de observabilidad (EP3)
+├── docs/            bitácora, informes de la EP1 a la EP3, prueba con UTP y diagramas
 └── requirements.txt
 ```
 
@@ -223,6 +264,8 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 - La memoria de largo plazo no guarda nombres, RUT ni texto escrito por el apoderado. Solo guarda lo que decide el planner (trámite, acción, razón y plazo), identificado por un código de caso. Los casos se borran a los 60 días sin movimiento (Ley 21.719).
 - Las herramientas de escritura rechazan cualquier texto con RUT, correo o teléfono. Los borradores dejan campos como `[Nombre del estudiante]` para completarlos fuera de ANI.
 - Nada se registra sin la confirmación del apoderado.
+- Los logs de observabilidad enmascaran RUT, correo y teléfono, no guardan el texto del chat real, se borran a los 60 días y no se publican en este repositorio.
+- El dashboard de monitoreo funciona aparte de la interfaz de apoderados y pide usuario y clave.
 - Los votos 👍/👎 (`ANI_feedback.csv`) y la memoria de casos (`ani_memoria.db`) quedan en Drive y no se publican en este repositorio.
 - El link `…gradio.live` es temporal y expira cuando se cierra Colab.
 
@@ -231,15 +274,17 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 | Herramienta | Uso | Validado por |
 |---|---|---|
 | Gemini (Google) | Motor del agente, generación de preguntas hipotéticas y juez de la evaluación | Felipe y Adolfo |
-| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe | Felipe y Adolfo |
+| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe. En la EP3: código base de observabilidad (celdas 4c, 4d, 6d, 11, 12 y 13), pauta de la prueba con UTP, informe, presentación y borradores de conclusiones y reflexiones revisados por el equipo | Felipe y Adolfo |
 
-El equipo revisó, ejecutó y validó todo el código y los resultados. Las conclusiones, las justificaciones técnicas y las reflexiones individuales del informe fueron escritas sin IA.
+El equipo revisó, ejecutó y validó todo el código y los resultados.
 
 ## Referencias
 
 Abid, A., Abdalla, A., Abid, A., Khan, D., Alfozan, A., & Zou, J. (2019). *Gradio: Hassle-free sharing and testing of ML models in the wild*. arXiv. https://arxiv.org/abs/1906.02569
 
 Anthropic. (2026). *Claude* [Modelo de lenguaje]. https://claude.ai
+
+Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.). (2016). *Site reliability engineering: How Google runs production systems*. O'Reilly Media. https://sre.google/sre-book/table-of-contents/
 
 Bonifacio, L., Jeronymo, V., Abonizio, H. Q., Campiotti, I., Fadaee, M., Lotufo, R., & Nogueira, R. (2021). *mMARCO: A multilingual version of the MS MARCO passage ranking dataset*. arXiv. https://arxiv.org/abs/2108.13897
 
@@ -263,9 +308,15 @@ Ministerio de Educación. (2018). *Decreto 67: Aprueba normas mínimas nacionale
 
 Nogueira, R., Yang, W., Lin, J., & Cho, K. (2019). *Document expansion by query prediction*. arXiv. https://arxiv.org/abs/1904.08375
 
+OpenTelemetry. (s. f.). *Semantic conventions for generative AI systems*. https://opentelemetry.io/docs/specs/semconv/gen-ai/
+
+OWASP Foundation. (2024). *OWASP Top 10 for LLM applications 2025*. https://genai.owasp.org/llm-top-10/
+
 Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. En *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing* (pp. 3982–3992). Association for Computational Linguistics.
 
 Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval, 3*(4), 333–389.
+
+Tukey, J. W. (1977). *Exploratory data analysis*. Addison-Wesley.
 
 Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., & Wei, F. (2024). *Multilingual E5 text embeddings: A technical report*. arXiv. https://arxiv.org/abs/2402.05672
 
