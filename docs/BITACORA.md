@@ -135,16 +135,18 @@ Cada iteración partió de un diagnóstico medido con el set de 40 preguntas: qu
 
 **Notebook:** `notebooks/P8_ANI_examen_v12.ipynb`, el ejecutable del examen. Parte de la v11.
 
-**Diagnóstico:** en la validación de la EP3, la UTP pidió un acta de atención para el apoderado y un resumen de las consultas para el equipo de gestión. Además, el notebook de la v11 mezclaba el producto con la evaluación y la observabilidad, y era difícil de ejecutar y explicar.
+**Diagnóstico:** en la validación de la EP3, la UTP pidió un acta de atención para el apoderado y un resumen de las consultas para el equipo de gestión. Además, el notebook de la v11 mezclaba el producto con la evaluación y la observabilidad, y era difícil de ejecutar y explicar. Por último, la pestaña Trámites no calzaba con cómo funciona el liceo: lo que el apoderado necesita es una cita presencial, no un borrador para completar.
 
 **Cambios:**
 
 - **Notebook reducido al producto:** se quitaron la evaluación (celdas 9 y 10), la variabilidad, el análisis de logs y el dashboard (11 a 13), la comparación de fragmentación, el chequeo #37 y las pruebas que gastan cuota. Quedan en el P7. De 35 a 21 celdas (−42 % de código).
 - **Identificación y registro PDF:** el apoderado se identifica antes de consultar y, al terminar, descarga un PDF con sus datos y cada pregunta y respuesta con fecha y hora (`fpdf2`). Los datos viven solo en la sesión.
-- **Pestaña UTP:** con clave (`ANI_UTP_PASS`), descarga un Excel con el resumen de los últimos días: indicadores, consultas por día, temas, fuentes citadas, trámites, votos y detalle sin texto. Cada consulta del chat se registra con un tema (convivencia, promoción, asistencia, PIE/PAI, evaluaciones, trámites u otro).
+- **📅 Citas en vez de Trámites:** formulario simple con un solo botón, **Agendar**, y un planner de 6 reglas (antes 11). La evaluación pendiente exige marcar que el estudiante tiene certificado médico u otro justificativo, que se presenta en persona, y se cita al próximo viernes hábil a las 14:00, junto a todas las de la semana. La atención en Inspectoría (8:00 a 16:00) o UTP (12:00 a 14:00) se pide eligiendo día (los que quedan de la semana; si es viernes, los de la siguiente) y hora, en bloques de 30 minutos. Cada cita entrega un PDF de confirmación. Se quitaron la fecha de inasistencia, el borrador `.md`, el recordatorio `.ics` y el botón Retomar caso.
+- **📊 Reportes (antes pestaña UTP):** con clave (`ANI_UTP_PASS`). Al entrar muestra el resumen de consultas y de citas. Descarga un Excel con los últimos días (indicadores, consultas por día, temas, fuentes citadas, citas, votos y detalle sin texto) y un PDF con las citas agendadas desde hoy, por unidad. Cada consulta del chat se registra con un tema (convivencia, promoción, asistencia, PIE/PAI, evaluaciones, casos u otro).
+- **Corrección de la interfaz:** el desplegable de Citas no mostraba los campos al elegir una opción, porque el evento `change` no se disparaba de forma confiable; se cambió a `input`, que responde a la elección del usuario.
 - **Privacidad del log:** en el chat real ya no se guardan las búsquedas reformuladas por el agente, que podían traer nombres.
 
-**Resultado:** prueba en Colab con GPU T4 el 11-12-2026: celda 6b **17/17**, registro PDF con logo, datos y 2 consultas, y resumen UTP con 7 consultas clasificadas por tema (mediana de 8,4 s, 100 % con cita).
+**Resultado:** prueba en Colab con GPU T4 el 11-12-2026: registro PDF con logo, datos y 2 consultas, y resumen con 7 consultas clasificadas por tema (mediana de 8,4 s, 100 % con cita). Con Citas y Reportes, la celda 6b pasa **20/20** (nuevas pruebas de certificado, viernes y feriados, días de la semana, horarios por unidad y hora tomada) y se probaron en la interfaz la evaluación pendiente, la atención en Inspectoría y UTP, el PDF de confirmación y el PDF de citas.
 
 ---
 

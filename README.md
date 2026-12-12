@@ -7,9 +7,9 @@
 Agente de IA que acompaña a apoderados y apoderadas del **Liceo Polivalente Guillermo Labarca Hubertson** en dos tareas:
 
 1. **Responder dudas** sobre el *Reglamento de Evaluación y Promoción 2026*, el *Reglamento Interno de Convivencia Escolar 2026* y el *Decreto 67/2018 (MINEDUC)*. Cada respuesta cita el **documento, la ubicación (título, punto, protocolo o artículo) y la página**. Si algo no está en los documentos, ANI lo dice en vez de inventarlo.
-2. **Gestionar tres trámites**: reprogramación de una evaluación, situación de promoción y reclamo por plazo de entrega de notas. ANI decide qué corresponde según el reglamento, calcula el plazo en días hábiles y, **solo si el apoderado confirma**, registra la solicitud para UTP, genera un borrador formal y crea un recordatorio para el calendario. Con un código de caso, el trámite se puede retomar otro día.
+2. **Agendar citas presenciales**: la evaluación pendiente de un estudiante que faltó a una prueba con certificado médico u otro justificativo (se rinde el próximo viernes a las 14:00, junto a todas las de la semana) y horas de atención en Inspectoría (8:00 a 16:00) o UTP (12:00 a 14:00), en bloques de 30 minutos. **Solo agenda cuando el apoderado presiona Agendar** y entrega un PDF de confirmación.
 
-> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8). La EP3 le agregó observabilidad: trazas por consulta, métricas, análisis de logs, dashboard de monitoreo y validación con UTP (v11). Para el examen final, el apoderado se identifica y descarga un registro PDF de su consulta, y UTP accede con clave a un resumen en Excel (v12).
+> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8). La EP3 le agregó observabilidad: trazas por consulta, métricas, análisis de logs, dashboard de monitoreo y validación con UTP (v11). Para el examen final, el apoderado se identifica y descarga un registro PDF de su consulta, los trámites pasaron a ser citas presenciales y el equipo de gestión accede con clave a los reportes: un resumen en Excel y el PDF de citas agendadas (v12).
 
 ---
 
@@ -20,26 +20,28 @@ Agente de IA que acompaña a apoderados y apoderadas del **Liceo Polivalente Gui
 1. **Copia la carpeta [`ANI/`](ANI/) de este repositorio a tu Google Drive.** Tiene que llamarse `ANI` y puede ir en cualquier lugar dentro de *Mi unidad*. Debe contener los documentos (`.pdf` o `.md`), `ANI_preguntas_hipoteticas.json`, `ANI_set_preguntas_prueba.xlsx` y los dos logos. Si un documento está en `.md` y en `.pdf`, ANI usa el `.md`.
 2. Haz clic en **Abrir en Colab** (arriba).
 3. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU → Guardar.** Sin GPU funciona, pero cada respuesta tarda más.
-4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado. Agrega también `ANI_UTP_PASS`, la clave de la pestaña 🔐 UTP (si no existe, el notebook muestra una clave temporal).
+4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado. Agrega también `ANI_UTP_PASS`, la clave de la pestaña 📊 Reportes (si no existe, el notebook muestra una clave temporal).
 5. Elige **Entorno de ejecución → Ejecutar todas**. Si el notebook está compartido, Colab desactiva esa opción: ejecuta cada celda en orden con **Mayús + Intro**. Tarda unos 5 a 10 minutos con GPU. Acepta el acceso a Google Drive cuando Colab lo pida. Si Colab pide reiniciar la sesión después de la celda 1, reinicia y vuelve a ejecutar.
-6. La celda **6b** muestra las pruebas automáticas (`17/17`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
+6. La celda **6b** muestra las pruebas automáticas (`20/20`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
 
 **Ojo:** el P8 contiene solo el producto. La evaluación (40 preguntas + juez LLM), la variabilidad, el análisis de logs y el dashboard están en el [P7](notebooks/P7_ANI_observabilidad_v11.ipynb), que tarda unos 30 a 40 minutos y gasta cuota de Gemini. Si no quieres ejecutarlo, los notebooks muestran sus salidas directamente en GitHub.
 
-La memoria de casos (`ani_memoria.db`) se crea sola en tu carpeta `ANI` la primera vez.
+La memoria de casos y citas (`ani_memoria.db`) se crea sola en tu carpeta `ANI` la primera vez.
 
 ## Arquitectura
 
-ANI tiene dos flujos que comparten la interfaz y la memoria de largo plazo:
+ANI tiene tres pestañas. Las dos primeras son dos flujos que comparten la memoria de largo plazo:
 
-- **💬 Consulta:** un agente con LLM entiende la pregunta, elige herramientas y responde con citas.
-- **📋 Trámites:** un planner determinista decide con las reglas del reglamento y solo escribe después de la confirmación del apoderado.
+- **💬 Consulta:** el apoderado se identifica y un agente con LLM entiende la pregunta, elige herramientas y responde con citas. Al terminar, descarga el registro de su consulta en PDF.
+- **📅 Citas:** un planner determinista de 6 reglas decide la cita y solo agenda cuando el apoderado presiona **Agendar**.
+- **📊 Reportes:** con clave, para el equipo de gestión: resumen de consultas en Excel y PDF de citas agendadas.
 
 ```mermaid
 flowchart TD
     U(["Apoderado"]) --> UI["Interfaz Gradio"]
 
-    UI -->|"💬 Consulta"| PII["Oculta RUT, correo y teléfono"]
+    UI -->|"💬 Consulta"| ID["Identificación<br/>solo en la sesión"]
+    ID --> PII["Oculta RUT, correo y teléfono"]
     PII --> AG
     subgraph AGENTE["Agente LangChain · AgentExecutor + Gemini"]
         MC[("Memoria de corto plazo<br/>últimos 6 turnos")] -.-> AG["Ciclo ReAct<br/>elige herramienta"]
@@ -55,21 +57,24 @@ flowchart TD
     AG --> CTRL{"Controles por código<br/>¿buscó? ¿va a rechazar?"}
     CTRL -->|"no buscó o va a rechazar: re-busca"| AG
     CTRL -->|"ok"| R1["Respuesta con cita<br/>+ 👍/👎"]
+    R1 --> PDF1["Al terminar: registro PDF"]
 
-    UI -->|"📋 Trámites"| F["Formulario del trámite"]
-    F --> PL["Planner determinista<br/>11 reglas · re-planificación"]
-    PL --> ESC{"¿La acción escribe?"}
-    ESC -->|"no"| R2["Informa o pide los datos que faltan"]
-    ESC -->|"sí"| CONF{"¿Confirmó el apoderado?"}
-    CONF -->|"no"| R3["Pide confirmación"]
-    CONF -->|"sí"| W["registrar_solicitud<br/>redactar_solicitud<br/>crear_recordatorio"]
-    W --> OUT["Registro para UTP + borrador .md + recordatorio .ics"]
+    UI -->|"📅 Citas · Agendar"| F["Tipo de cita, nombres y curso<br/>+ certificado o día y hora"]
+    F --> PL["Planner determinista<br/>6 reglas · re-planificación"]
+    PL --> ESC{"¿Faltan datos, falta el certificado<br/>o la hora se ocupó?"}
+    ESC -->|"sí"| R2["Aviso: no agenda"]
+    ESC -->|"no"| W["agendar_cita"]
+    W --> OUT["PDF de confirmación"]
 
-    PL --> ML[("Memoria de largo plazo<br/>casos en SQLite (Drive)")]
+    W --> ML[("Memoria de largo plazo<br/>casos y citas en SQLite (Drive)")]
     T6 --> ML
+
+    G(["Equipo de gestión"]) -->|"📊 Reportes · clave"| REP["Excel de 7 a 60 días (sin nombres)<br/>+ PDF de citas agendadas"]
+    LOG[("Log de observabilidad<br/>sin texto del chat")] -.-> REP
+    ML -.-> REP
 ```
 
-El mismo diagrama, en la versión del informe: [`docs/ANI_diagrama_orquestacion_v8.png`](docs/ANI_diagrama_orquestacion_v8.png).
+El mismo diagrama, en la versión de la presentación del examen: [`docs/ANI_diagrama_orquestacion_v12.png`](docs/ANI_diagrama_orquestacion_v12.png) (el de la EP2 es [`docs/ANI_diagrama_orquestacion_v8.png`](docs/ANI_diagrama_orquestacion_v8.png)).
 
 | Componente | Implementación |
 |---|---|
@@ -78,10 +83,10 @@ El mismo diagrama, en la versión del informe: [`docs/ANI_diagrama_orquestacion_
 | Recuperación | Multi-consulta + búsqueda híbrida: semántica (`multilingual-e5-small` + ChromaDB), léxica (BM25) y preguntas hipotéticas, con fusión RRF, reranker `mmarco-mMiniLMv2-L12`, anti-duplicados y contexto ampliado a la sección |
 | Agente | LangChain (`AgentExecutor` + `create_tool_calling_agent`) con Gemini (`gemini-3.1-flash-lite` y dos modelos de respaldo ante saturación o cuota) |
 | Memoria de corto plazo | Ventana con los últimos 6 turnos de la conversación |
-| Memoria de largo plazo | Casos en SQLite dentro de Drive, identificados por un código (`C-4E9B52`), sin RUT ni login, y borrados a los 60 días sin movimiento |
-| Trámites | Planner de 11 reglas en orden de prioridad, re-planificación cuando cambian los datos y confirmación humana antes de escribir |
+| Memoria de largo plazo | Casos y citas en SQLite dentro de Drive, sin RUT ni login. Los casos se identifican por un código (`C-4E9B52`); las citas guardan nombre del estudiante, apoderado y curso. Se borran a los 60 días |
+| Citas | Planner de 6 reglas en orden de prioridad, re-planificación cuando cambian los datos y agenda solo cuando el apoderado presiona Agendar |
 | Controles | Búsqueda obligatoria, re-búsqueda antes de responder "no está regulado", ocultamiento de datos personales y panel de trazabilidad |
-| Interfaz | Gradio con dos pestañas: 💬 Consulta (chat, fuentes desplegables, preguntas frecuentes y 👍/👎 con comentario) y 📋 Trámites (formulario, confirmación, descargas y retomar caso) |
+| Interfaz | Gradio con tres pestañas: 💬 Consulta (identificación, chat, fuentes desplegables, preguntas frecuentes, 👍/👎 con comentario y registro PDF), 📅 Citas (formulario simple con un botón Agendar y PDF de confirmación) y 📊 Reportes (con clave: Excel y PDF de citas) |
 
 ### Herramientas
 
@@ -89,35 +94,28 @@ El mismo diagrama, en la versión del informe: [`docs/ANI_diagrama_orquestacion_
 |---|---|---|---|
 | Consulta | `buscar_norma_interna` | Busca en los reglamentos del liceo (evaluación o convivencia) | Agente |
 | Consulta | `buscar_norma_externa` | Busca en el Decreto 67/2018 | Agente |
-| Consulta | `consultar_caso` | Recupera un trámite guardado por su código | Agente |
+| Consulta | `consultar_caso` | Recupera un caso guardado por su código | Agente |
 | Razonamiento | `calcular_asistencia` | Calcula el % de asistencia y lo compara con el 85 % | Agente |
 | Razonamiento | `calcular_plazo_habil` | Suma días hábiles, descontando fines de semana y feriados de Chile | Agente |
 | Razonamiento | `evaluar_promocion` | Aplica el Art. 10 (promedio 4,5 con 1 reprobada, 5,0 con 2, asistencia 85 %) | Agente |
-| Escritura | `registrar_solicitud` | Agrega la solicitud al registro de la unidad con ID `ANI-2026-0001` y estado "pendiente" | Flujo de trámites |
-| Escritura | `redactar_solicitud` | Genera un borrador formal en Markdown con la norma citada y campos para completar fuera de ANI | Flujo de trámites |
-| Escritura | `crear_recordatorio` | Genera un archivo `.ics` con el plazo, que se abre en cualquier calendario | Flujo de trámites |
+| Escritura | `agendar_cita` | Guarda la cita (`CITA-XXXXXX`) con unidad, día, hora, estudiante, apoderado y curso; no repite una hora tomada ni duplica al mismo estudiante el mismo viernes | Flujo de citas |
 
-Las herramientas de cálculo hacen la operación en Python, no en el modelo. Las de escritura rechazan el texto si detectan un RUT, un correo o un teléfono, y **el agente LLM no tiene acceso a ellas**: solo las ejecuta el flujo de trámites, después de la confirmación.
+Las herramientas de cálculo hacen la operación en Python, no en el modelo. La de escritura rechaza los datos si detecta un RUT, un correo o un teléfono, y **el agente LLM no tiene acceso a ella**: solo la ejecuta el flujo de citas, cuando el apoderado presiona Agendar. Después, la interfaz genera el PDF de confirmación.
 
-### Reglas del planner de trámites
+### Reglas del planner de citas
 
 Se evalúan en orden y el planner se detiene en la primera que se cumple.
 
-| # | Si… | ANI hace | ¿Escribe? | Fuente |
-|---|---|---|---|---|
-| 1 | Es una situación de convivencia | Deriva a Convivencia Escolar | Sí | — |
-| 2 | No es un trámite | Lo responde el agente en el chat | No | — |
-| 3 | Faltan datos | Pregunta lo que falta | No | — |
-| 4 | Faltó a una prueba sin justificación | Explica que la reprogramación exige justificación | No | Reglamento de Evaluación, Art. 5 |
-| 5 | Justificó, pero pasaron más de 5 días hábiles | Deriva a UTP | Sí | Reglamento de Convivencia, pág. 23 |
-| 6 | Justificó a tiempo | Prepara la solicitud de reprogramación | Sí | Reglamento de Evaluación, Art. 5 |
-| 7 | Cumple notas y asistencia | Informa que pasa de curso | No | Reglamento de Evaluación, Art. 10 |
-| 8 | No cumple por notas | Deriva a análisis de UTP | Sí | Art. 10 y 11 |
-| 9 | No cumple solo por asistencia | Prepara la solicitud a Dirección y UTP | Sí | Art. 10, 2) d) |
-| 10 | Pasaron más de 10 días hábiles sin notas | Prepara el reclamo a UTP | Sí | Reglamento de Evaluación, pág. 9 |
-| 11 | Las notas están dentro del plazo | Informa cuántos días van | No | Reglamento de Evaluación, pág. 9 |
+| # | Si… | ANI hace | ¿Agenda? |
+|---|---|---|---|
+| 1 | No eligió un tipo de cita | Pide elegir qué necesita | No |
+| 2 | Faltan el nombre del apoderado, del estudiante, el curso o la hora | Avisa qué falta | No |
+| 3 | Evaluación pendiente sin la casilla del certificado | Pide marcar que tiene certificado médico u otro justificativo, que se presenta en persona (Reglamento de Evaluación, Art. 5) | No |
+| 4 | Evaluación pendiente con certificado | Cita al próximo viernes hábil a las 14:00, junto a las evaluaciones pendientes de la semana (si es feriado, al siguiente) | Sí |
+| 5 | La hora elegida ya se ocupó | Pide elegir otra | No |
+| 6 | La hora está libre | Agenda la atención en Inspectoría o UTP | Sí |
 
-Los umbrales (85 %, 4,5, 5,0, 5 y 10 días hábiles) están definidos una sola vez en la celda 1, con el artículo de donde salen.
+Horarios: Inspectoría de 8:00 a 16:00 y UTP de 12:00 a 14:00, de lunes a viernes, en bloques de 30 minutos. Se ofrecen los días hábiles que quedan de la semana desde mañana; si ya no queda ninguno (viernes o fin de semana), los de la semana siguiente. Los umbrales del reglamento (85 %, 4,5 y 5,0) que usan las herramientas del agente están definidos una sola vez en la celda 1, con el artículo de donde salen.
 
 ## Ejemplos de flujo
 
@@ -125,30 +123,31 @@ Los umbrales (85 %, 4,5, 5,0, 5 y 10 días hábiles) están definidos una sola v
 1. *"Mi hijo ha ido 150 de 180 días de clases. ¿Repite?"* → el agente usa `calcular_asistencia` (83,3 %) y busca en el reglamento y en el decreto. Responde que está bajo el 85 % y que la promoción la resuelven Dirección y UTP, con las citas.
 2. *"¿Y si fueron 160 días?"* → entiende que es la misma situación sin que se repita (88,9 %, cumple).
 
-**Trámite con confirmación y re-planificación**
-1. Reprogramación, inasistencia del 04-11-2026, con certificado → **Evaluar** → `solicitar_reprogramacion` y plazo calculado en días hábiles. ANI pide confirmación.
-2. **Confirmar y registrar** → registro `ANI-2026-0002`, borrador de solicitud para UTP y recordatorio `.ics`, listos para descargar, más un código de caso.
-3. Si la fecha se corrige al 13-10-2026 → **Evaluar** → ANI re-planifica: `solicitar_reprogramacion` → `derivar_utp_fuera_de_plazo`, porque ya pasaron más de 5 días hábiles.
-4. Otro día, con el código de caso → **Retomar caso** → ANI recupera el trámite, la última acción y el plazo.
-
-**Planificación de promoción:** con 150 de 180 días y sin asignaturas reprobadas la acción es `solicitar_promocion_excepcional`. Si el apoderado corrige a 160 días, ANI re-planifica y pasa a `informar_promocion`.
+**Cita con re-planificación**
+1. 📅 Citas → *"Mi hijo/a faltó a una prueba: pedir fecha para rendirla"*, con los nombres y el curso → **Agendar** sin marcar el certificado → `pedir_justificativo`: ANI no agenda.
+2. Se marca *"Tiene certificado médico u otro justificativo"* → **Agendar** → ANI re-planifica a `citar_evaluacion_pendiente`: viernes a las 14:00 y PDF de confirmación.
+3. *"Pedir hora de atención en Inspectoría"* → día → hora → **Agendar** → `agendar_atencion`. Si otro apoderado elige la misma hora, ANI pasa a `elegir_otra_hora` y esa hora deja de ofrecerse.
+4. 📊 Reportes, con clave → el resumen aparece de inmediato → **Generar Excel** y **Descargar citas desde hoy (PDF)**.
 
 ## Pruebas
 
-La celda **6b** corre 17 pruebas automáticas que no gastan cuota de Gemini. Usan una base temporal, así que no tocan la memoria real, y fechas fijas, así que dan lo mismo cualquier día. Resultado en la v11: **17/17** (la salida de la v8, con 11 pruebas, está en [`evidencia/pruebas.txt`](evidencia/pruebas.txt)).
+La celda **6b** corre 20 pruebas automáticas que no gastan cuota de Gemini. Usan una base temporal, así que no tocan la memoria real, y fechas fijas, así que dan lo mismo cualquier día. Resultado en la v12: **20/20** (la salida de la v8, con 11 pruebas, está en [`evidencia/pruebas.txt`](evidencia/pruebas.txt)).
 
 | Prueba | Qué verifica |
 |---|---|
-| `test_convivencia_va_primero` | La regla de convivencia gana aunque también sea un trámite |
-| `test_falta_dato_pide_info` | Si falta un dato, pide información en vez de decidir |
-| `test_reprogramacion_justificada_escribe` | La reprogramación justificada a tiempo es una acción que escribe |
-| `test_replanifica_si_falto_hace_semanas` | Cambia de plan si la inasistencia quedó fuera de plazo |
-| `test_replanifica_si_corrige_asistencia` | Cambia de plan si se corrige la asistencia (150 → 160 días) |
-| `test_notas_fuera_de_plazo` | Prepara el reclamo si pasaron más de 10 días hábiles |
-| `test_plazo_salta_feriados` | El plazo salta el 18 y 19 de septiembre |
-| `test_no_escribe_sin_confirmacion` | Sin confirmación no se genera ningún archivo ni registro |
-| `test_confirmado_escribe_y_guarda_caso` | Con confirmación se generan el registro, el borrador y el recordatorio, y se guarda el caso |
-| `test_escritura_rechaza_rut` | El registro rechaza un texto con RUT |
+| `test_falta_dato_pide_info` | Si faltan los nombres o el curso, avisa en vez de agendar |
+| `test_sin_justificativo_no_agenda` | Sin la casilla del certificado, la evaluación pendiente no se agenda |
+| `test_evaluacion_pendiente_proximo_viernes_14` | Con certificado, la cita es el próximo viernes a las 14:00 |
+| `test_viernes_feriado_pasa_al_siguiente` | Si el viernes es feriado (25-12 y 01-01), pasa al siguiente |
+| `test_replanifica_al_marcar_certificado` | Cambia de plan al marcar el certificado |
+| `test_dias_que_quedan_de_la_semana` | Ofrece los días que quedan de la semana; un viernes, los de la siguiente |
+| `test_inspectoria_bloques_30_de_8_a_16` | Inspectoría: bloques de 30 minutos de 8:00 a 15:30 |
+| `test_utp_solo_entre_12_y_14` | UTP: solo 12:00, 12:30, 13:00 y 13:30 |
+| `test_plazo_salta_feriados` | Los días hábiles saltan el 18 y 19 de septiembre |
+| `test_no_escribe_sin_confirmacion` | Sin confirmación no se agenda nada |
+| `test_confirmado_agenda_y_guarda_caso` | Con confirmación se agenda la cita, con nombre y curso, y se guarda el caso |
+| `test_hora_tomada_replanifica` | Si la hora ya está tomada, otro apoderado no la puede agendar |
+| `test_escritura_rechaza_rut` | `agendar_cita` rechaza datos con RUT |
 | `test_memoria_corto_plazo_ventana` | Con un modelo simulado: el agente recibe solo los últimos 6 turnos y guarda cada turno una vez, aunque re-busque |
 | `test_caso_formato_invalido` | Un código de caso con formato inválido se rechaza |
 | `test_caso_no_existe` | Un código que no existe se informa como no encontrado |
@@ -171,7 +170,7 @@ La celda **6d** (v11) corre 10 pruebas de observabilidad, también sin cuota: en
 | [P5](notebooks/P5_ANI_final.ipynb) | Felipe y Adolfo | v7 | Versión final de la EP1: etiqueta de protocolos corregida y medición con GPU |
 | [P6](notebooks/P6_ANI_agente_v8.ipynb) | Felipe y Adolfo | v8 | EP2: agente con LangChain, memoria de largo plazo, planner de trámites, herramientas de escritura y pruebas automáticas |
 | [P7](notebooks/P7_ANI_observabilidad_v11.ipynb) | Adolfo y Felipe | v11 | EP3: observabilidad con callbacks de LangChain, variabilidad y consistencia, análisis de logs, dashboard con clave y validación con UTP |
-| [P8](notebooks/P8_ANI_examen_v12.ipynb) | Felipe y Adolfo | v12 | Examen final: identificación del apoderado con registro PDF, pestaña UTP con resumen en Excel y notebook reducido al producto (21 celdas) |
+| [P8](notebooks/P8_ANI_examen_v12.ipynb) | Felipe y Adolfo | v12 | Examen final: identificación del apoderado con registro PDF, pestaña Citas (reemplaza a Trámites), pestaña Reportes con Excel y PDF de citas, y notebook reducido al producto (21 celdas) |
 
 El detalle de cada iteración, con el diagnóstico que motivó cada cambio, está en **[docs/BITACORA.md](docs/BITACORA.md)**.
 
@@ -206,12 +205,18 @@ Los archivos de cada medición están en [`evaluacion/`](evaluacion/) y el set d
 
 ## Examen final (v12)
 
-Dos funciones nuevas, pedidas por la UTP del liceo en la validación de la EP3:
+Cambios pedidos por la UTP del liceo en la validación de la EP3 y por el uso real en el liceo:
 
 - **Registro de la consulta en PDF.** Antes de chatear, el apoderado ingresa su nombre, el del estudiante y el curso. Al apretar **Terminar y descargar PDF**, ANI genera un registro con esos datos y cada pregunta y respuesta con su fecha, hora y fuentes. La identificación vive solo en la memoria de la sesión: no se envía a Gemini, no va al log ni a Drive, y se borra al terminar.
-- **Acceso UTP con resumen en Excel.** La pestaña 🔐 UTP pide una clave (secreto `ANI_UTP_PASS`) y descarga el resumen de los últimos 7, 15, 30 o 60 días: indicadores, consultas por día, temas, fuentes citadas, trámites, votos y un detalle sin texto. Cada consulta queda registrada solo con fecha, hora y tema; nunca con el texto de la pregunta ni con nombres.
+- **📅 Citas en vez de Trámites.** La pestaña quedó en un formulario simple con un solo botón, **Agendar**:
+  - *Evaluación pendiente:* hay que marcar que el estudiante tiene certificado médico u otro justificativo, que se presenta en persona. Se rinde el próximo viernes hábil a las 14:00, junto a las evaluaciones pendientes de toda la semana, para que no se atrasen ni el estudiante ni el profesor.
+  - *Atención en Inspectoría* (8:00 a 16:00) *o UTP* (12:00 a 14:00), de lunes a viernes, en bloques de 30 minutos: se elige el día entre los que quedan de la semana (si es viernes, los de la siguiente) y la hora entre las libres.
+  - Cada cita entrega un **PDF de confirmación**.
+- **📊 Reportes con clave** (secreto `ANI_UTP_PASS`). Al entrar se ve el resumen de consultas y de citas. Descarga:
+  - un Excel de los últimos 7, 15, 30 o 60 días: indicadores, consultas por día, temas, fuentes citadas, citas, votos y un detalle sin texto. Cada consulta queda registrada solo con fecha, hora y tema; nunca con el texto de la pregunta ni con nombres;
+  - un PDF con las citas agendadas desde hoy, por unidad, con estudiante, curso y apoderado.
 
-Además, el notebook se redujo al producto: de 35 a 21 celdas y de unos 197 mil a 115 mil caracteres de código (−42 %). Prueba del 11-12-2026 en Colab con GPU T4: 6b **17/17**, registro PDF y resumen UTP generados correctamente.
+Además, el notebook se redujo al producto: de 35 a 21 celdas. El agente y el buscador no cambiaron (el prompt solo cambia el nombre de la pestaña a la que deriva), así que las métricas de la v11 siguen valiendo. Pruebas automáticas de la v12: **20/20**.
 
 ## Observabilidad (v11 · EP3)
 
@@ -247,7 +252,7 @@ Figuras, tablas y copia estática del dashboard: [`evidencia/observabilidad/`](e
 
 ## Evidencia
 
-Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de noviembre de 2026.
+Prueba de punta a punta en la interfaz de la v8 (EP2), ejecutada en Colab con GPU T4 el 6 de noviembre de 2026. En la v12 la pestaña Trámites pasó a ser Citas; el flujo de consulta es el mismo.
 
 | Captura | Qué muestra |
 |---|---|
@@ -271,14 +276,14 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 
 - La clave de Gemini se lee desde los Secretos de Colab y no aparece en ningún archivo.
 - Antes de enviar la pregunta a Gemini se ocultan RUT, correos y teléfonos.
-- La memoria de largo plazo no guarda nombres, RUT ni texto escrito por el apoderado. Solo guarda lo que decide el planner (trámite, acción, razón y plazo), identificado por un código de caso. Los casos se borran a los 60 días sin movimiento (Ley 21.719).
-- Las herramientas de escritura rechazan cualquier texto con RUT, correo o teléfono. Los borradores dejan campos como `[Nombre del estudiante]` para completarlos fuera de ANI.
-- Nada se registra sin la confirmación del apoderado.
+- Los casos guardan solo lo que decide el planner (tipo de cita, acción, razón y fecha), identificado por un código. Las citas sí guardan nombre del estudiante, apoderado y curso, porque el liceo los necesita para atender: solo se ven en 📊 Reportes con clave, nunca van a Gemini ni al log, y se borran a los 60 días de la fecha de la cita (Ley 21.719).
+- `agendar_cita` rechaza cualquier dato con RUT, correo o teléfono. El certificado médico no se sube a ANI: se presenta en persona.
+- Nada se agenda sin que el apoderado presione Agendar.
 - La identificación del apoderado (nombre, estudiante y curso) solo existe durante la sesión y en el PDF que él descarga; no se envía a Gemini ni se guarda.
-- El resumen UTP no incluye nombres ni el texto de las preguntas: solo fecha, hora, tema, fuentes citadas y tiempos.
+- El Excel de Reportes no incluye nombres ni el texto de las preguntas: solo fecha, hora, tema, fuentes citadas y tiempos.
 - Los logs de observabilidad enmascaran RUT, correo y teléfono, no guardan el texto del chat real, se borran a los 60 días y no se publican en este repositorio.
 - El dashboard de monitoreo funciona aparte de la interfaz de apoderados y pide usuario y clave.
-- Los votos 👍/👎 (`ANI_feedback.csv`) y la memoria de casos (`ani_memoria.db`) quedan en Drive y no se publican en este repositorio.
+- Los votos 👍/👎 (`ANI_feedback.csv`) y la memoria de casos y citas (`ani_memoria.db`) quedan en Drive y no se publican en este repositorio.
 - El link `…gradio.live` es temporal y expira cuando se cierra Colab.
 
 ## Declaración de uso de IA
@@ -286,7 +291,7 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 | Herramienta | Uso | Validado por |
 |---|---|---|
 | Gemini (Google) | Motor del agente, generación de preguntas hipotéticas y juez de la evaluación | Felipe y Adolfo |
-| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe. En la EP3: código base de observabilidad (celdas 4c, 4d, 6d, 11, 12 y 13), pauta de la prueba con UTP, informe, presentación y borradores de conclusiones y reflexiones revisados por el equipo. En el examen (v12): código base del registro PDF, la pestaña UTP y la reducción del notebook | Felipe y Adolfo |
+| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe. En la EP3: código base de observabilidad (celdas 4c, 4d, 6d, 11, 12 y 13), pauta de la prueba con UTP, informe, presentación y borradores de conclusiones y reflexiones revisados por el equipo. En el examen (v12): código base del registro PDF, las pestañas Citas y Reportes, la reducción del notebook y la actualización de la presentación y el guion | Felipe y Adolfo |
 
 El equipo revisó, ejecutó y validó todo el código y los resultados.
 
