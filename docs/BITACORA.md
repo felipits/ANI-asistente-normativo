@@ -131,6 +131,23 @@ Cada iteración partió de un diagnóstico medido con el set de 40 preguntas: qu
 
 ---
 
+## P8 · Examen final (Felipe y Adolfo) → v12
+
+**Notebook:** `notebooks/P8_ANI_examen_v12.ipynb`, el ejecutable del examen. Parte de la v11.
+
+**Diagnóstico:** en la validación de la EP3, la UTP pidió un acta de atención para el apoderado y un resumen de las consultas para el equipo de gestión. Además, el notebook de la v11 mezclaba el producto con la evaluación y la observabilidad, y era difícil de ejecutar y explicar.
+
+**Cambios:**
+
+- **Notebook reducido al producto:** se quitaron la evaluación (celdas 9 y 10), la variabilidad, el análisis de logs y el dashboard (11 a 13), la comparación de fragmentación, el chequeo #37 y las pruebas que gastan cuota. Quedan en el P7. De 35 a 21 celdas (−42 % de código).
+- **Identificación y registro PDF:** el apoderado se identifica antes de consultar y, al terminar, descarga un PDF con sus datos y cada pregunta y respuesta con fecha y hora (`fpdf2`). Los datos viven solo en la sesión.
+- **Pestaña UTP:** con clave (`ANI_UTP_PASS`), descarga un Excel con el resumen de los últimos días: indicadores, consultas por día, temas, fuentes citadas, trámites, votos y detalle sin texto. Cada consulta del chat se registra con un tema (convivencia, promoción, asistencia, PIE/PAI, evaluaciones, trámites u otro).
+- **Privacidad del log:** en el chat real ya no se guardan las búsquedas reformuladas por el agente, que podían traer nombres.
+
+**Resultado:** prueba en Colab con GPU T4 el 11-12-2026: celda 6b **17/17**, registro PDF con logo, datos y 2 consultas, y resumen UTP con 7 consultas clasificadas por tema (mediana de 8,4 s, 100 % con cita).
+
+---
+
 ## Pendientes y trabajo futuro
 
 - **Context Precision** bajo el umbral (50 %): el buscador prioriza no omitir información. Una línea futura es un corte adaptativo por pregunta.
@@ -140,4 +157,3 @@ Cada iteración partió de un diagnóstico medido con el set de 40 preguntas: qu
 - **Infraestructura:** sacar ANI de Colab (API en contenedor con autoescalado, índice persistente y logs hacia Grafana o Cloud Logging).
 - **Fuentes del RISE:** incorporar circulares, Plan de Inclusión y PISE, según la validación con UTP.
 - **Detector de nombres** antes de enviar la pregunta a Gemini.
-- **Acta de atención en PDF** para el apoderado y resumen mensual de temas consultados para el equipo de gestión.

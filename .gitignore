@@ -13,3 +13,6 @@ Thumbs.db
 ani_memoria.db
 pruebas_ani.db
 salidas/
+
+# Archivos de prueba generados fuera del proyecto
+Claude outputs/

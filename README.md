@@ -9,22 +9,22 @@ Agente de IA que acompaña a apoderados y apoderadas del **Liceo Polivalente Gui
 1. **Responder dudas** sobre el *Reglamento de Evaluación y Promoción 2026*, el *Reglamento Interno de Convivencia Escolar 2026* y el *Decreto 67/2018 (MINEDUC)*. Cada respuesta cita el **documento, la ubicación (título, punto, protocolo o artículo) y la página**. Si algo no está en los documentos, ANI lo dice en vez de inventarlo.
 2. **Gestionar tres trámites**: reprogramación de una evaluación, situación de promoción y reclamo por plazo de entrega de notas. ANI decide qué corresponde según el reglamento, calcula el plazo en días hábiles y, **solo si el apoderado confirma**, registra la solicitud para UTP, genera un borrador formal y crea un recordatorio para el calendario. Con un código de caso, el trámite se puede retomar otro día.
 
-> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8). La EP3 le agregó observabilidad: trazas por consulta, métricas, análisis de logs, dashboard de monitoreo y validación con UTP (v11).
+> Proyecto de la asignatura **ISY0101 · Ingeniería de Soluciones con IA** (DUOC UC), desarrollado por **Felipe Villalobos** y **Adolfo Medina**. La EP1 construyó el asistente de consultas (v1 → v7). La EP2 lo convirtió en un agente con LangChain que también hace trámites (v8). La EP3 le agregó observabilidad: trazas por consulta, métricas, análisis de logs, dashboard de monitoreo y validación con UTP (v11). Para el examen final, el apoderado se identifica y descarga un registro PDF de su consulta, y UTP accede con clave a un resumen en Excel (v12).
 
 ---
 
 ## Cómo ejecutarlo
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/felipits/ANI-asistente-normativo/blob/main/notebooks/P7_ANI_observabilidad_v11.ipynb)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/felipits/ANI-asistente-normativo/blob/main/notebooks/P8_ANI_examen_v12.ipynb)
 
 1. **Copia la carpeta [`ANI/`](ANI/) de este repositorio a tu Google Drive.** Tiene que llamarse `ANI` y puede ir en cualquier lugar dentro de *Mi unidad*. Debe contener los documentos (`.pdf` o `.md`), `ANI_preguntas_hipoteticas.json`, `ANI_set_preguntas_prueba.xlsx` y los dos logos. Si un documento está en `.md` y en `.pdf`, ANI usa el `.md`.
 2. Haz clic en **Abrir en Colab** (arriba).
 3. **Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU → Guardar.** Sin GPU funciona, pero cada respuesta tarda más.
-4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado. Para el dashboard de monitoreo agrega también `ANI_DASHBOARD_PASS` con la clave que quieras.
-5. Haz clic en la celda **9 · Evaluación** y elige **Entorno de ejecución → Ejecutar anteriores**. Esto prepara ANI sin gastar cuota de evaluación. Si el notebook está compartido, Colab desactiva esa opción: ejecuta cada celda en orden con **Mayús + Intro**. Acepta el acceso a Google Drive cuando Colab lo pida. Si Colab pide reiniciar la sesión después de la celda 1, reinicia y vuelve a ejecutar.
-6. Las celdas **6b** y **6d** muestran las pruebas automáticas (`17/17` y `10/10`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
+4. Crea una clave gratuita de Gemini en [Google AI Studio](https://aistudio.google.com/apikey) y guárdala en el ícono 🔑 *Secretos* de Colab con el nombre `GEMINI_API_KEY`, con *Acceso al notebook* activado. Agrega también `ANI_UTP_PASS`, la clave de la pestaña 🔐 UTP (si no existe, el notebook muestra una clave temporal).
+5. Elige **Entorno de ejecución → Ejecutar todas**. Si el notebook está compartido, Colab desactiva esa opción: ejecuta cada celda en orden con **Mayús + Intro**. Tarda unos 5 a 10 minutos con GPU. Acepta el acceso a Google Drive cuando Colab lo pida. Si Colab pide reiniciar la sesión después de la celda 1, reinicia y vuelve a ejecutar.
+6. La celda **6b** muestra las pruebas automáticas (`17/17`) y la celda **7** entrega un link `…gradio.live` con la interfaz, que funciona mientras Colab esté abierto.
 
-**Ojo:** *Ejecutar todas* también corre la evaluación (celdas 9 y 10), que hace 40 preguntas y las corrige con un juez LLM, y la prueba de variabilidad (celda 11, unas 55 consultas). Tarda unos 30 a 40 minutos y gasta cuota de Gemini. Si se corta por cuota o saturación, al volver a ejecutar retoma donde quedó. Si no quieres ejecutarlo, los notebooks muestran sus salidas directamente en GitHub.
+**Ojo:** el P8 contiene solo el producto. La evaluación (40 preguntas + juez LLM), la variabilidad, el análisis de logs y el dashboard están en el [P7](notebooks/P7_ANI_observabilidad_v11.ipynb), que tarda unos 30 a 40 minutos y gasta cuota de Gemini. Si no quieres ejecutarlo, los notebooks muestran sus salidas directamente en GitHub.
 
 La memoria de casos (`ani_memoria.db`) se crea sola en tu carpeta `ANI` la primera vez.
 
@@ -171,6 +171,7 @@ La celda **6d** (v11) corre 10 pruebas de observabilidad, también sin cuota: en
 | [P5](notebooks/P5_ANI_final.ipynb) | Felipe y Adolfo | v7 | Versión final de la EP1: etiqueta de protocolos corregida y medición con GPU |
 | [P6](notebooks/P6_ANI_agente_v8.ipynb) | Felipe y Adolfo | v8 | EP2: agente con LangChain, memoria de largo plazo, planner de trámites, herramientas de escritura y pruebas automáticas |
 | [P7](notebooks/P7_ANI_observabilidad_v11.ipynb) | Adolfo y Felipe | v11 | EP3: observabilidad con callbacks de LangChain, variabilidad y consistencia, análisis de logs, dashboard con clave y validación con UTP |
+| [P8](notebooks/P8_ANI_examen_v12.ipynb) | Felipe y Adolfo | v12 | Examen final: identificación del apoderado con registro PDF, pestaña UTP con resumen en Excel y notebook reducido al producto (21 celdas) |
 
 El detalle de cada iteración, con el diagnóstico que motivó cada cambio, está en **[docs/BITACORA.md](docs/BITACORA.md)**.
 
@@ -202,6 +203,15 @@ Evaluación con 40 preguntas (32 con respuesta en los documentos y 8 que deben r
 ![Evaluación por versión](evaluacion/ANI_evaluacion_IL14.png)
 
 Los archivos de cada medición están en [`evaluacion/`](evaluacion/) y el set de 40 preguntas en [`ANI/`](ANI/).
+
+## Examen final (v12)
+
+Dos funciones nuevas, pedidas por la UTP del liceo en la validación de la EP3:
+
+- **Registro de la consulta en PDF.** Antes de chatear, el apoderado ingresa su nombre, el del estudiante y el curso. Al apretar **Terminar y descargar PDF**, ANI genera un registro con esos datos y cada pregunta y respuesta con su fecha, hora y fuentes. La identificación vive solo en la memoria de la sesión: no se envía a Gemini, no va al log ni a Drive, y se borra al terminar.
+- **Acceso UTP con resumen en Excel.** La pestaña 🔐 UTP pide una clave (secreto `ANI_UTP_PASS`) y descarga el resumen de los últimos 7, 15, 30 o 60 días: indicadores, consultas por día, temas, fuentes citadas, trámites, votos y un detalle sin texto. Cada consulta queda registrada solo con fecha, hora y tema; nunca con el texto de la pregunta ni con nombres.
+
+Además, el notebook se redujo al producto: de 35 a 21 celdas y de unos 197 mil a 115 mil caracteres de código (−42 %). Prueba del 11-12-2026 en Colab con GPU T4: 6b **17/17**, registro PDF y resumen UTP generados correctamente.
 
 ## Observabilidad (v11 · EP3)
 
@@ -250,7 +260,7 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 
 ```
 ├── ANI/             documentos fuente, logos, preguntas hipotéticas y set de prueba
-├── notebooks/       P1 a P7 (P7 es el ejecutable)
+├── notebooks/       P1 a P8 (P8 es el ejecutable)
 ├── evaluacion/      resultados de cada versión y gráfico comparativo
 ├── evidencia/       capturas, salida de las pruebas y evidencia de observabilidad (EP3)
 ├── docs/            bitácora, informes de la EP1 a la EP3, prueba con UTP y diagramas
@@ -264,6 +274,8 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 - La memoria de largo plazo no guarda nombres, RUT ni texto escrito por el apoderado. Solo guarda lo que decide el planner (trámite, acción, razón y plazo), identificado por un código de caso. Los casos se borran a los 60 días sin movimiento (Ley 21.719).
 - Las herramientas de escritura rechazan cualquier texto con RUT, correo o teléfono. Los borradores dejan campos como `[Nombre del estudiante]` para completarlos fuera de ANI.
 - Nada se registra sin la confirmación del apoderado.
+- La identificación del apoderado (nombre, estudiante y curso) solo existe durante la sesión y en el PDF que él descarga; no se envía a Gemini ni se guarda.
+- El resumen UTP no incluye nombres ni el texto de las preguntas: solo fecha, hora, tema, fuentes citadas y tiempos.
 - Los logs de observabilidad enmascaran RUT, correo y teléfono, no guardan el texto del chat real, se borran a los 60 días y no se publican en este repositorio.
 - El dashboard de monitoreo funciona aparte de la interfaz de apoderados y pide usuario y clave.
 - Los votos 👍/👎 (`ANI_feedback.csv`) y la memoria de casos (`ani_memoria.db`) quedan en Drive y no se publican en este repositorio.
@@ -274,7 +286,7 @@ Prueba de punta a punta en la interfaz, ejecutada en Colab con GPU T4 el 6 de no
 | Herramienta | Uso | Validado por |
 |---|---|---|
 | Gemini (Google) | Motor del agente, generación de preguntas hipotéticas y juez de la evaluación | Felipe y Adolfo |
-| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe. En la EP3: código base de observabilidad (celdas 4c, 4d, 6d, 11, 12 y 13), pauta de la prueba con UTP, informe, presentación y borradores de conclusiones y reflexiones revisados por el equipo | Felipe y Adolfo |
+| Claude (Anthropic) | Análisis de la pauta y del material del curso, propuesta de diseño para la EP2, código base de las celdas 5a, 5b, 6b y 7, refuerzo de la prueba de memoria, redacción de este README y de la bitácora, y formato del informe. En la EP3: código base de observabilidad (celdas 4c, 4d, 6d, 11, 12 y 13), pauta de la prueba con UTP, informe, presentación y borradores de conclusiones y reflexiones revisados por el equipo. En el examen (v12): código base del registro PDF, la pestaña UTP y la reducción del notebook | Felipe y Adolfo |
 
 El equipo revisó, ejecutó y validó todo el código y los resultados.
 
